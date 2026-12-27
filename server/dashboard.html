@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Drive review</title>
+<style>:root{color-scheme:light dark}body{font:15px/1.5 sans-serif;max-width:800px;margin:auto;padding:16px}summary{padding:8px;border-bottom:1px solid #8886}img,video{max-width:320px;display:block}</style>
+<h1>Drive review</h1><input type="password" id="key" placeholder="Admin key"> <button id="load">Load</button><div id="list"></div>
+<script>
+const add = (parent, tag, text) => { const e = document.createElement(tag); e.textContent = text ?? ''; parent.append(e); return e; };
+const get = async url => { const r = await fetch(url, { headers: { authorization: 'Bearer ' + key.value } }); if (!r.ok) throw r.status; return r; };
+load.onclick = async () => {
+  list.textContent = '';
+  try {
+    for (const s of await (await get('/api/sessions')).json()) {
+      const red = s.events.filter(e => e.type === 'red').length, amber = s.events.some(e => e.type === 'amber' || e.type === 'focus-lost');
+      const d = add(list, 'details');
+      add(d, 'summary', `${red ? '🔴' : amber ? '🟠' : '🟢'} ${s.roll}, ${red} red${s.duplicate ? ', DUPLICATE LINK' : ''}`);
+      for (const e of s.events) {
+        const name = e.detail?.name;
+        add(d, 'div', `${new Date(e.t).toLocaleTimeString()} ${e.type} ${name ? '' : JSON.stringify(e.detail ?? '')}`);
+        if (!name) continue;
+        const b = add(d, 'button', 'View');
+        b.onclick = async () => {
+          const m = document.createElement(name.endsWith('webm') ? 'video' : 'img');
+          m.controls = true; m.src = URL.createObjectURL(await (await get(`/api/media/${s.id}/${name}`)).blob()); b.replaceWith(m);
+        };
+      }
+    }
+  } catch (e) { list.textContent = 'Could not load: ' + e; }
+};
+</script>

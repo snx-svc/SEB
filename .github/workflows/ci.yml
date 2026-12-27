@@ -1,0 +1,16 @@
+name: ci
+on: [push, pull_request]
+permissions: { contents: read }
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - run: npm install
+      - run: npm install --no-save electron typescript@5 @types/node @mediapipe/tasks-vision fastify
+      - run: npm test
+      - run: npm run helper

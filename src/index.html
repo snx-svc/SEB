@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Placement test</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-2q7kmYC5G1FKcyZPmGeUBA3DoLqOw29DnHVJ8ZGN5Xo='">
+<style>
+:root{color-scheme:light dark}body{font:16px/1.5 "Segoe UI",sans-serif;margin:32px}
+h1{font-size:24px;border-bottom:4px solid #1d5c4b;padding-bottom:8px}
+input[type=url]{box-sizing:border-box;width:100%;padding:10px;font:inherit}
+button{margin-top:16px;padding:10px 20px;font:inherit}
+</style>
+<h1>Before your test</h1>
+<p>While the test is open, this app records when you leave the window, visit a blocked site, add a display or have a suspicious window open. Your camera and microphone run throughout. A start photo, short clips of flagged moments and the record are uploaded after the test and kept for 30 days unless a case is open.</p>
+<p><label><input type="checkbox" id="ok"> I agree to this monitoring</label></p>
+<p><label>Roll number <input id="roll"></label></p>
+<p><label><input type="checkbox" id="practice"> Practice run (nothing is uploaded)</label></p>
+<label for="link">Your test link</label><input type="url" id="link">
+<button id="go" disabled>Start test</button>
+<p id="msg" role="alert"></p>
+<script>ok.onchange=()=>go.disabled=!ok.checked;
+go.onclick=async()=>{go.disabled=true;msg.textContent='Checking your laptop';msg.textContent=await seb.start(link.value,roll.value,practice.checked)||'';go.disabled=!ok.checked};</script>
+</html>

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+bin/
+obj/
+*.log
+.env
+models/
+data/
+models/
+release/
+data/
